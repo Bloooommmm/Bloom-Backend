@@ -5,10 +5,13 @@ import { trackingController } from "./tracking.controller.js";
 
 const router = Router();
 router.use(firebaseAuth);
+
 router.get("/periods", asyncHandler(trackingController.periods));
 router.post("/periods", asyncHandler(trackingController.createPeriod));
 router.patch("/periods/:id", asyncHandler(trackingController.finishPeriod));
 router.delete("/periods/:id", asyncHandler(trackingController.deletePeriod));
-router.get("/moods", asyncHandler(trackingController.moods));
-router.put("/moods", asyncHandler(trackingController.upsertMood));
+
+router.get("/daily-logs", asyncHandler(trackingController.dailyLogs));
+router.put("/daily-logs", asyncHandler(trackingController.saveDailyLog));
+
 export default router;

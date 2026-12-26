@@ -41,7 +41,6 @@ export const openapiDocument = {
     { name: "Health", description: "Service health checks" },
     { name: "Users", description: "User profile operations" },
     { name: "Lessons", description: "Cycle education content" },
-    { name: "AI", description: "Supportive cycle insight generation" },
     { name: "Tracking", description: "Authenticated period and mood records" },
   ],
   paths: {
@@ -70,16 +69,35 @@ export const openapiDocument = {
       },
     },
     "/api/tracking/periods": {
-      get: { tags: ["Tracking"], summary: "List current user's period records", operationId: "listPeriods", security: [{ firebaseBearer: [] }], responses: { "200": success({ type: "object" }, "Period records returned."), "401": errorResponse("Invalid or expired Firebase token"), ...serverError } },
-      post: { tags: ["Tracking"], summary: "Record a period", operationId: "createPeriod", security: [{ firebaseBearer: [] }], requestBody: { required: true, content: json({ type: "object", required: ["startDate"], properties: { startDate: { type: "string", format: "date" }, endDate: { type: "string", format: "date" } } }) }, responses: { "201": success({ type: "object" }, "Period recorded."), "400": errorResponse("A valid date is required"), "401": errorResponse("Invalid or expired Firebase token"), ...serverError } },
+      get: { 
+        tags: ["Tracking"], 
+        summary: "List current user's period records", 
+        operationId: "listPeriods", 
+        security: [{ firebaseBearer: [] }], 
+        responses: 
+          { "200": success({ type: "object" }, 
+            "Period records returned."), 
+            "401": errorResponse("Invalid or expired Firebase token"), 
+            ...serverError 
+          } 
+        },
+      post: {
+         tags: ["Tracking"], 
+         summary: "Record a period", 
+         operationId: "createPeriod", 
+         security: [{ firebaseBearer: [] }], 
+         requestBody: { required: true, 
+         content: json({ type: "object", 
+         required: ["startDate"], 
+         properties: { startDate: { type: "string", format: "date" }, endDate: { type: "string", format: "date" } } }) }, responses: { "201": success({ type: "object" }, "Period recorded."), "400": errorResponse("A valid date is required"), "401": errorResponse("Invalid or expired Firebase token"), ...serverError } },
     },
     "/api/tracking/periods/{id}": {
       patch: { tags: ["Tracking"], summary: "Update a period record", operationId: "updatePeriod", security: [{ firebaseBearer: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], requestBody: { required: true, content: json({ type: "object", properties: { startDate: { type: "string", format: "date" }, endDate: { type: ["string", "null"], format: "date" } } }) }, responses: { "200": success({ type: "object" }, "Period updated."), "400": errorResponse("A valid date is required"), "404": errorResponse("Period is not found"), "409": errorResponse("These dates overlap another period"), ...serverError } },
       delete: { tags: ["Tracking"], summary: "Delete a period record", operationId: "deletePeriod", security: [{ firebaseBearer: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": success({ type: "object" }, "Period deleted."), "404": errorResponse("Period is not found"), ...serverError } },
     },
-    "/api/tracking/moods": {
-      get: { tags: ["Tracking"], summary: "List current user's moods", operationId: "listMoods", security: [{ firebaseBearer: [] }], responses: { "200": success({ type: "object" }, "Mood records returned."), "401": errorResponse("Invalid or expired Firebase token"), ...serverError } },
-      put: { tags: ["Tracking"], summary: "Record a daily mood", operationId: "upsertMood", security: [{ firebaseBearer: [] }], requestBody: { required: true, content: json({ type: "object", required: ["mood", "loggedAt"], properties: { mood: { type: "string" }, note: { type: "string" }, loggedAt: { type: "string", format: "date" } } }) }, responses: { "200": success({ type: "object" }, "Mood recorded."), "400": errorResponse("Mood is required"), "401": errorResponse("Invalid or expired Firebase token"), ...serverError } },
+    "/api/tracking/daily-logs": {
+      get: { tags: ["Tracking"], summary: "List daily logs or fetch one by date", operationId: "listDailyLogs", security: [{ firebaseBearer: [] }], parameters: [{ name: "date", in: "query", required: false, description: "Optional YYYY-MM-DD date to fetch a single log.", schema: { type: "string", format: "date" } }], responses: { "200": success({ type: "object" }, "Daily logs returned."), "404": errorResponse("Daily log is not found"), "401": errorResponse("Invalid or expired Firebase token"), ...serverError } },
+      put: { tags: ["Tracking"], summary: "Create or update a daily log", operationId: "saveDailyLog", security: [{ firebaseBearer: [] }], requestBody: { required: true, content: json({ type: "object", required: ["date"], properties: { date: { type: "string", format: "date" }, flow: { type: ["string", "null"], enum: ["LIGHT", "MEDIUM", "HEAVY", null] }, moods: { type: "array", items: { type: "string", enum: ["HAPPY", "CALM", "SAD", "ANGRY", "WORRIED"] } }, symptoms: { type: "array", items: { type: "string", enum: ["CRAMPS", "HEADACHE", "FATIGUE", "BLOATING", "ACNE"] } }, note: { type: "string" } } }) }, responses: { "200": success({ type: "object" }, "Daily log saved."), "400": errorResponse("A valid date is required"), "401": errorResponse("Invalid or expired Firebase token"), ...serverError } },
     },
     "/api/lessons": {
       post: {
@@ -166,27 +184,7 @@ export const openapiDocument = {
           ...serverError,
         },
       },
-    },
-    "/api/ai/insight": {
-      post: {
-        tags: ["AI"],
-        summary: "Generate a cycle insight",
-        description:
-          "Calls Groq using the server's GROQ_API_KEY and llama-3.3-70b-versatile. Never send a provider key in this request. Mood and symptoms must be truthy; use the documented string/string-array payloads. The model is prompted for the Insight fields but its JSON output is not schema-validated. Results are not persisted. This endpoint does not diagnose medical conditions.",
-        operationId: "generateCycleInsight",
-        requestBody: {
-          required: true,
-          content: json(ref("InsightRequest")),
-        },
-        responses: {
-          "200": success(ref("InsightResponse"), "Insight generated."),
-          "400": errorResponse("Fields mood and symptoms are required"),
-          "502": errorResponse("AI returned an empty response"),
-          "503": errorResponse("GROQ_API_KEY is not configured"),
-          ...serverError,
-        },
-      },
-    },
+    }
   },
   components: {
     securitySchemes: { firebaseBearer: { type: "http", scheme: "bearer", bearerFormat: "Firebase ID token" } },

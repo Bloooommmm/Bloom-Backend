@@ -8,24 +8,35 @@ function requireEmail(value: unknown): string {
 
 export const userService = {
   upsertFirebase(data: { firebaseUid: string; email?: string; name?: string }) {
+
     if (!data.email) throw new AppError("Firebase account email is required", 400);
+
     const email = data.email.toLowerCase();
+
     return userRepository.findByEmail(email).then((existing) => existing
       ? userRepository.attachFirebase(existing.id, { firebaseUid: data.firebaseUid, name: data.name })
       : userRepository.upsertFirebase({ firebaseUid: data.firebaseUid, email, name: data.name }));
   },
+
   create(data: { email?: unknown; name?: unknown; password?: unknown }) {
     const email = requireEmail(data.email);
-    return userRepository.create({ email, name: typeof data.name === "string" ? data.name.trim() : undefined, password: typeof data.password === "string" ? data.password : undefined });
+
+    return userRepository.create(
+      { 
+        email, name: typeof data.name === "string" ? data.name.trim() : undefined, password: typeof data.password === "string" ? data.password : undefined 
+      });
   },
+
   list() {
     return userRepository.findAll();
   },
+
   async get(id: string) {
     const user = await userRepository.findById(id);
     if (!user) throw new AppError("User is not found", 404);
     return user;
   },
+
   update(id: string, data: { email?: unknown; name?: unknown; password?: unknown }) {
     return userRepository.update(id, {
       ...(data.email !== undefined ? { email: requireEmail(data.email) } : {}),
@@ -33,7 +44,9 @@ export const userService = {
       ...(data.password !== undefined ? { password: typeof data.password === "string" ? data.password : undefined } : {}),
     });
   },
+
   delete(id: string) {
     return userRepository.delete(id);
   },
+
 };
