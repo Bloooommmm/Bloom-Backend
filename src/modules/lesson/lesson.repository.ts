@@ -1,7 +1,12 @@
 import { prisma } from "../../config/index.js";
 
+import type { MsLesson } from "../../generated/prisma/client.js";
+
+type LessonFields = Pick<MsLesson, "title" | "content" | "estimatedReadTime" | "isPublished"> &
+  Partial<Pick<MsLesson, "category" | "description" | "sourceUrl" | "imageUrl">>;
+
 export const lessonRepository = {
-  create(data: { title: string; slug: string; content: string; estimatedReadTime: number; isPublished: boolean }) {
+  create(data: LessonFields & { slug: string }) {
     return prisma.msLesson.create({ data });
   },
   findAll(onlyPublished: boolean) {
@@ -10,7 +15,7 @@ export const lessonRepository = {
   findBySlug(slug: string) {
     return prisma.msLesson.findUnique({ where: { slug } });
   },
-  update(id: string, data: { title?: string; content?: string; estimatedReadTime?: number; isPublished?: boolean }) {
+  update(id: string, data: Partial<LessonFields>) {
     return prisma.msLesson.update({ where: { id }, data });
   },
   delete(id: string) {

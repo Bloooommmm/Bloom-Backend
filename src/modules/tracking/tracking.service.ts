@@ -14,7 +14,7 @@ export function parseDate(value: unknown) {
   return parsed;
 }
 
-function loggedDate(value: unknown) {
+export function loggedDate(value: unknown) {
   const date = parseDate(value);
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
@@ -23,7 +23,7 @@ function loggedDate(value: unknown) {
     day: "2-digit",
   }).format(new Date());
   if (date > parseDate(today)) {
-    throw new AppError("A logged period cannot be in the future", 400);
+    throw new AppError("A logged date cannot be in the future", 400);
   }
   return date;
 }
@@ -115,9 +115,13 @@ export const trackingService = {
     return dailyLog;
   },
 
+  deleteDailyLog(userId: string, rawDate: unknown) {
+    return trackingRepository.deleteDailyLog(userId, parseDate(rawDate));
+  },
+
   saveDailyLog(userId: string, raw: unknown) {
     const body = input(raw);
-    const date = parseDate(body.date);
+    const date = loggedDate(body.date);
 
     let flow: Flow | null | undefined = undefined;
     if (body.flow === null) {
@@ -131,7 +135,10 @@ export const trackingService = {
 
     const moods = parseEnumArray(body.moods, Mood, "moods");
     const symptoms = parseEnumArray(body.symptoms, Symptom, "symptoms");
-    const note = typeof body.note === "string" ? body.note.trim() : undefined;
+    if (body.note !== undefined && typeof body.note !== "string") {
+      throw new AppError("Invalid note", 400);
+    }
+    const note = body.note?.trim();
 
     return trackingRepository.saveDailyLog(userId, { date, flow, moods, symptoms, note });
   },

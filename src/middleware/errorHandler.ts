@@ -9,6 +9,6 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   }
 
   const appError = error instanceof AppError ? error : new AppError("Internal Server Error", 500);
-  if (!(error instanceof AppError)) console.error(error);
+  if (!(error instanceof AppError)) console.error("Unexpected API error", error instanceof Error ? error.name : "unknown");
   return res.status(appError.statusCode).json({ success: false, message: appError.message, ...(appError.details ? { details: appError.details } : {}) });
 };

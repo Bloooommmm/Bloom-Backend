@@ -3,18 +3,30 @@ name: CI/CD
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: production-deploy
-  cancel-in-progress: true
+  group: bloom-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   test:
     name: Test and build
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s
+          --health-timeout 5s --health-retries 10
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -31,6 +43,10 @@ jobs:
         run: npm run prisma:generate
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      - name: Verify database migrations
+        run: npm run prisma:migrate:deploy
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       - name: Typecheck
         run: npm run typecheck
         env:
@@ -42,9 +58,15 @@ jobs:
       - name: Tests
         run: npm test
         env:
+          BLOOM_TEST_DATABASE: "true"
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      - name: Validate API documentation
+        run: npm run docs:validate
+        env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
 
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     name: Deploy to Coolify
     needs: test
     runs-on: ubuntu-latest
