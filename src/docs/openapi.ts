@@ -21,6 +21,12 @@ const errorResponse = (description: string) => ({
 
 const serverError = { "500": errorResponse("Internal Server Error") };
 
+const lessonMetadata = {
+  category: { type: ["string", "null"], enum: ["PERIOD_BASICS", "MY_CYCLE", "SELF_CARE", "BODY_FEELINGS", null] },
+  description: { type: ["string", "null"], minLength: 1, maxLength: 500 },
+  sourceUrl: { type: ["string", "null"], format: "uri", pattern: "^https://", maxLength: 2048 },
+};
+
 export const openapiDocument = {
   openapi: "3.1.0",
   info: {
@@ -110,7 +116,7 @@ export const openapiDocument = {
          requestBody: { required: true, 
          content: json({ type: "object", 
          required: ["startDate"], 
-         properties: { startDate: { type: "string", format: "date" }, endDate: { type: "string", format: "date" } } }) }, responses: { "201": success({ type: "object" }, "Period recorded."), "400": errorResponse("A valid date is required"), "401": errorResponse("Invalid or expired Firebase token"), ...serverError } },
+         properties: { startDate: { type: "string", format: "date" }, endDate: { type: ["string", "null"], format: "date" } } }) }, responses: { "201": success({ type: "object" }, "Period recorded."), "400": errorResponse("A valid date is required"), "401": errorResponse("Invalid or expired Firebase token"), ...serverError } },
     },
     "/api/tracking/periods/{id}": {
       patch: { tags: ["Tracking"], summary: "Update a period record", operationId: "updatePeriod", security: [{ firebaseBearer: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], requestBody: { required: true, content: json({ type: "object", properties: { startDate: { type: "string", format: "date" }, endDate: { type: ["string", "null"], format: "date" } } }) }, responses: { "200": success({ type: "object" }, "Period updated."), "400": errorResponse("A valid date is required"), "404": errorResponse("Period is not found"), "409": errorResponse("These dates overlap another period"), ...serverError } },
@@ -119,6 +125,19 @@ export const openapiDocument = {
     "/api/tracking/daily-logs": {
       get: { tags: ["Tracking"], summary: "List daily logs or fetch one by date", operationId: "listDailyLogs", security: [{ firebaseBearer: [] }], parameters: [{ name: "date", in: "query", required: false, description: "Optional YYYY-MM-DD date to fetch a single log.", schema: { type: "string", format: "date" } }], responses: { "200": success({ type: "object" }, "Daily logs returned."), "404": errorResponse("Daily log is not found"), "401": errorResponse("Invalid or expired Firebase token"), ...serverError } },
       put: { tags: ["Tracking"], summary: "Create or update a daily log", operationId: "saveDailyLog", security: [{ firebaseBearer: [] }], requestBody: { required: true, content: json({ type: "object", required: ["date"], properties: { date: { type: "string", format: "date" }, flow: { type: ["string", "null"], enum: ["LIGHT", "MEDIUM", "HEAVY", null] }, moods: { type: "array", items: { type: "string", enum: ["HAPPY", "CALM", "SAD", "ANGRY", "WORRIED"] } }, symptoms: { type: "array", items: { type: "string", enum: ["CRAMPS", "HEADACHE", "FATIGUE", "BLOATING", "ACNE"] } }, note: { type: "string" } } }) }, responses: { "200": success({ type: "object" }, "Daily log saved."), "400": errorResponse("A valid date is required"), "401": errorResponse("Invalid or expired Firebase token"), ...serverError } },
+    },
+    "/api/tracking/daily-logs/{date}": {
+      delete: {
+        tags: ["Tracking"], summary: "Delete your daily log for a date", operationId: "deleteDailyLog",
+        security: [{ firebaseBearer: [] }],
+        parameters: [{ name: "date", in: "path", required: true, schema: { type: "string", format: "date" } }],
+        responses: {
+          "200": success({ type: "object", properties: { success: { type: "boolean" }, data: { type: "object", properties: { date: { type: "string", format: "date-time" } } } } }, "Daily log deleted."),
+          "400": errorResponse("A valid date is required"),
+          "401": errorResponse("Invalid or expired Firebase token"),
+          "404": errorResponse("Daily log is not found"), ...serverError,
+        },
+      },
     },
     "/api/lessons": {
       post: {
@@ -304,6 +323,7 @@ export const openapiDocument = {
         type: "object",
         required: ["id", "title", "slug", "content", "estimatedReadTime", "isPublished", "createdAt", "updatedAt"],
         properties: {
+          ...lessonMetadata,
           id: { type: "string", example: "cmwitgzpp000314uom7iohbjr" },
           title: { type: "string", example: "Period Cramps 101: What Is Actually Going On?" },
           slug: { type: "string", example: "period-cramps-101-what-is-actually-going-on" },
@@ -332,6 +352,7 @@ export const openapiDocument = {
         type: "object",
         required: ["title", "content"],
         properties: {
+          ...lessonMetadata,
           title: { type: "string", minLength: 1, example: "Understanding cycle fatigue" },
           content: { type: "string", minLength: 1, example: "A short, supportive lesson about fatigue." },
           isPublished: { type: "boolean", default: true, example: true },
@@ -340,6 +361,7 @@ export const openapiDocument = {
       UpdateLessonRequest: {
         type: "object",
         properties: {
+          ...lessonMetadata,
           title: { type: "string", minLength: 1, example: "Understanding cycle fatigue" },
           content: { type: "string", minLength: 1, example: "Updated lesson content." },
           isPublished: { type: "boolean", example: false },

@@ -43,12 +43,15 @@ Domain modules follow `route -> controller -> service -> repository`. Database t
 | DELETE | `/api/lessons/:id` | Admin | Delete a lesson |
 | GET | `/api/tracking/periods` | Firebase | List the current user's periods |
 | POST | `/api/tracking/periods` | Firebase | Log a period start |
-| PATCH | `/api/tracking/periods/:id` | Firebase | Set a period end date |
+| PATCH | `/api/tracking/periods/:id` | Firebase | Edit start or end dates by ID, or reopen with `endDate: null` |
 | DELETE | `/api/tracking/periods/:id` | Firebase | Delete a period record |
 | GET | `/api/tracking/daily-logs` | Firebase | List daily logs, or fetch one with `?date=YYYY-MM-DD` |
-| PUT | `/api/tracking/daily-logs` | Firebase | Create or update a daily log |
+| PUT | `/api/tracking/daily-logs` | Firebase | Create or update a daily log through today (Jakarta) |
+| DELETE | `/api/tracking/daily-logs/:date` | Firebase | Delete only your log for YYYY-MM-DD |
 
 Send the Firebase ID token as `Authorization: Bearer <token>` on protected routes. The API does not diagnose medical conditions.
+
+Lesson writes accept optional `category` (PERIOD_BASICS, MY_CYCLE, SELF_CARE, BODY_FEELINGS), `description` (500 characters) and `sourceUrl` (HTTPS). Send null to clear a field.
 
 Writes and draft lists require a verified Firebase ID token with the admin claim. The Android app only reads lessons. List all lessons, including drafts, with `GET /api/lessons?all=true`.
 

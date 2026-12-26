@@ -12,6 +12,7 @@ router.patch("/periods/:id", asyncHandler(trackingController.finishPeriod));
 router.delete("/periods/:id", asyncHandler(trackingController.deletePeriod));
 
 router.get("/daily-logs", asyncHandler(trackingController.dailyLogs));
+router.delete("/daily-logs/:date", asyncHandler(trackingController.deleteDailyLog));
 router.put("/daily-logs", asyncHandler(trackingController.saveDailyLog));
 
 export default router;

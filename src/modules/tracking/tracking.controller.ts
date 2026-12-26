@@ -43,6 +43,10 @@ export const trackingController = {
     res.json(listResponse(await trackingService.dailyLogs(await userId(req))));
   },
 
+  async deleteDailyLog(req: Request, res: Response) {
+    res.json(singleResponse(await trackingService.deleteDailyLog(await userId(req), req.params.date)));
+  },
+
   async saveDailyLog(req: Request, res: Response) {
     res.json(
       singleResponse(await trackingService.saveDailyLog(await userId(req), req.body))

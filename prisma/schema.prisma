@@ -49,11 +49,21 @@ model MsUser {
   dailyLogs DailyLog[]
 }
 
+enum LessonCategory {
+  PERIOD_BASICS
+  MY_CYCLE
+  SELF_CARE
+  BODY_FEELINGS
+}
+
 model MsLesson {
   id                String  @id @default(cuid())
   title             String
   slug              String  @unique
   content           String  @db.Text
+  category          LessonCategory?
+  description       String? @db.VarChar(500)
+  sourceUrl         String? @db.VarChar(2048)
   estimatedReadTime Int
   isPublished       Boolean @default(true)
 

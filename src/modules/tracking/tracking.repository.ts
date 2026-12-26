@@ -128,6 +128,12 @@ export const trackingRepository = {
     });
   },
 
+  async deleteDailyLog(userId: string, date: Date) {
+    const result = await prisma.dailyLog.deleteMany({ where: { userId, date } });
+    if (!result.count) throw new AppError("Daily log is not found", 404);
+    return { date };
+  },
+
   saveDailyLog(userId: string, data: DailyLogInput) {
     return prisma.dailyLog.upsert({
       where: {
