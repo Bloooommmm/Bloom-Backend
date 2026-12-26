@@ -23,6 +23,7 @@ app.get("/health", (_req, res) => {
   res.status(200).json({ success: true, data: { status: "ok", service: "bloom-backend" } });
 });
 
+app.use("/assets/lessons", express.static("public/lessons", { index: false, maxAge: "1d" }));
 app.use("/api/users", userRouter);
 app.use("/api/lessons", lessonRouter);
 app.use("/api/tracking", trackingRouter);

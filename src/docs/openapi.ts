@@ -24,6 +24,7 @@ const serverError = { "500": errorResponse("Internal Server Error") };
 const lessonMetadata = {
   category: { type: ["string", "null"], enum: ["PERIOD_BASICS", "MY_CYCLE", "SELF_CARE", "BODY_FEELINGS", null] },
   description: { type: ["string", "null"], minLength: 1, maxLength: 500 },
+  imageUrl: { type: ["string", "null"], format: "uri", pattern: "^https://", maxLength: 2048 },
   sourceUrl: { type: ["string", "null"], format: "uri", pattern: "^https://", maxLength: 2048 },
 };
 

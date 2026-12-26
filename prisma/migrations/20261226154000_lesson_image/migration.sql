@@ -1,0 +1,1 @@
+ALTER TABLE "MsLesson" ADD COLUMN "imageUrl" VARCHAR(2048);

@@ -59,6 +59,7 @@ test("invalid dates and malformed lesson metadata are rejected", () => {
   assert.throws(() => trackingService.deleteDailyLog("user", "2025-02-29"));
   assert.throws(() => trackingService.saveDailyLog("user", { date: "2999-01-01" }));
   assert.throws(() => metadata({ sourceUrl: "javascript:alert(1)" }));
+  assert.throws(() => metadata({ imageUrl: "http://example.org/x.png" }));
   assert.throws(() => metadata({ category: "OTHER" }));
   assert.throws(() => metadata({ description: "a".repeat(501) }));
   assert.deepEqual(metadata({ sourceUrl: null }), { sourceUrl: null });
@@ -66,7 +67,7 @@ test("invalid dates and malformed lesson metadata are rejected", () => {
 
 test("lesson metadata survives editing and supports clearing the source",
   { skip: process.env.BLOOM_TEST_DATABASE !== "true" }, async () => {
-    const fields = { category: "MY_CYCLE", description: "Test description", sourceUrl: "https://example.org/" };
+    const fields = { category: "MY_CYCLE", description: "Test description", imageUrl: "https://example.org/picture.png", sourceUrl: "https://example.org/" };
     const lesson = await lessonService.create({ title: "Test", content: "Content", ...fields });
     try {
       assert.equal((await lessonService.getBySlug(lesson.slug)).sourceUrl, fields.sourceUrl);
@@ -74,6 +75,7 @@ test("lesson metadata survives editing and supports clearing the source",
       assert.equal(edited.category, "SELF_CARE");
       assert.equal(edited.description, fields.description);
       assert.equal(edited.sourceUrl, null);
+      assert.equal(edited.imageUrl, fields.imageUrl);
     } finally {
       await lessonService.delete(lesson.id);
     }

@@ -19,25 +19,27 @@ export function metadata(data: LessonInput) {
   if (data.isPublished !== undefined && typeof data.isPublished !== "boolean") {
     throw new AppError("Invalid publication status", 400);
   }
-  const { category, description, sourceUrl } = data;
+  const { category, description, sourceUrl, imageUrl } = data;
   if (category != null && !Object.values(LessonCategory).includes(category as LessonCategory)) {
     throw new AppError("Invalid lesson category", 400);
   }
   if (description != null && (typeof description !== "string" || !description.trim() || description.trim().length > 500)) {
     throw new AppError("Enter a lesson description of up to 500 characters", 400);
   }
-  if (sourceUrl != null) {
-    if (typeof sourceUrl !== "string" || sourceUrl.length > 2048 ||
-        !/^https:\/\//i.test(sourceUrl) || !URL.canParse(sourceUrl)) {
-      throw new AppError("A valid HTTPS source URL is required", 400);
+  for (const link of [sourceUrl, imageUrl]) {
+    if (link == null) continue;
+    if (typeof link !== "string" || link.length > 2048 ||
+        !/^https:\/\//i.test(link) || !URL.canParse(link)) {
+      throw new AppError("A valid HTTPS URL is required", 400);
     }
-    const url = new URL(sourceUrl);
-    if (url.username || url.password) throw new AppError("Invalid source URL", 400);
+    const url = new URL(link);
+    if (url.username || url.password) throw new AppError("Invalid lesson URL", 400);
   }
   return {
     ...(category !== undefined && { category: category as LessonCategory | null }),
     ...(description !== undefined && { description: description?.trim() ?? null }),
-    ...(sourceUrl !== undefined && { sourceUrl: sourceUrl?.trim() ?? null }),
+    ...(sourceUrl !== undefined && { sourceUrl: sourceUrl === null ? null : String(sourceUrl).trim() }),
+    ...(imageUrl !== undefined && { imageUrl: imageUrl === null ? null : String(imageUrl).trim() }),
   };
 }
 

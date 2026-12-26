@@ -3,7 +3,7 @@ import { prisma } from "../../config/index.js";
 import type { MsLesson } from "../../generated/prisma/client.js";
 
 type LessonFields = Pick<MsLesson, "title" | "content" | "estimatedReadTime" | "isPublished"> &
-  Partial<Pick<MsLesson, "category" | "description" | "sourceUrl">>;
+  Partial<Pick<MsLesson, "category" | "description" | "sourceUrl" | "imageUrl">>;
 
 export const lessonRepository = {
   create(data: LessonFields & { slug: string }) {

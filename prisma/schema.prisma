@@ -63,6 +63,7 @@ model MsLesson {
   content           String  @db.Text
   category          LessonCategory?
   description       String? @db.VarChar(500)
+  imageUrl          String? @db.VarChar(2048)
   sourceUrl         String? @db.VarChar(2048)
   estimatedReadTime Int
   isPublished       Boolean @default(true)

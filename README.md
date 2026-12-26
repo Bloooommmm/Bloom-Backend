@@ -51,7 +51,7 @@ Domain modules follow `route -> controller -> service -> repository`. Database t
 
 Send the Firebase ID token as `Authorization: Bearer <token>` on protected routes. The API does not diagnose medical conditions.
 
-Lesson writes accept optional `category` (PERIOD_BASICS, MY_CYCLE, SELF_CARE, BODY_FEELINGS), `description` (500 characters) and `sourceUrl` (HTTPS). Send null to clear a field.
+Lesson writes accept optional `category` (PERIOD_BASICS, MY_CYCLE, SELF_CARE, BODY_FEELINGS), `description` (500 characters) `sourceUrl` and `imageUrl` (HTTPS). Send null to clear a field.
 
 Writes and draft lists require a verified Firebase ID token with the admin claim. The Android app only reads lessons. List all lessons, including drafts, with `GET /api/lessons?all=true`.
 
