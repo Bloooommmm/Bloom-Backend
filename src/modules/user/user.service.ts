@@ -8,14 +8,14 @@ function requireEmail(value: unknown): string {
 
 export const userService = {
   upsertFirebase(data: { firebaseUid: string; email?: string; name?: string }) {
-
     if (!data.email) throw new AppError("Firebase account email is required", 400);
 
-    const email = data.email.toLowerCase();
+    const email = requireEmail(data.email);
+    const name = typeof data.name === "string" ? data.name.trim() : undefined;
 
     return userRepository.findByEmail(email).then((existing) => existing
-      ? userRepository.attachFirebase(existing.id, { firebaseUid: data.firebaseUid, name: data.name })
-      : userRepository.upsertFirebase({ firebaseUid: data.firebaseUid, email, name: data.name }));
+      ? userRepository.attachFirebase(existing.id, { firebaseUid: data.firebaseUid, name })
+      : userRepository.upsertFirebase({ firebaseUid: data.firebaseUid, email, name }));
   },
 
   create(data: { email?: unknown; name?: unknown; password?: unknown }) {

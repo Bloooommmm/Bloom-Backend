@@ -24,4 +24,16 @@ export const userController = {
     const identity = req.firebaseUser!;
     res.json(singleResponse(await userService.upsertFirebase({ firebaseUid: identity.uid, email: identity.email, name: identity.name })));
   },
+  async upsertFirebase(req: Request, res: Response) {
+    const identity = req.firebaseUser;
+    if (!identity) {
+      return res.status(401).json({ success: false, message: "Firebase identity is required" });
+    }
+
+    res.json(singleResponse(await userService.upsertFirebase({
+      firebaseUid: identity.uid,
+      email: identity.email,
+      name: identity.name,
+    })));
+  },
 };

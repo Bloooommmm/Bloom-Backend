@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { listResponse, singleResponse } from "../../utils/index.js";
 import { trackingService } from "./tracking.service.js";
+import { RemoteConfigUser } from "firebase-admin/remote-config";
 
 async function userId(req: Request) {
   if (!req.firebaseUser?.uid) throw new Error("Authenticated user is missing");
@@ -46,6 +47,31 @@ export const trackingController = {
   async saveDailyLog(req: Request, res: Response) {
     res.json(
       singleResponse(await trackingService.saveDailyLog(await userId(req), req.body))
+    );
+  },  
+
+  
+  // startPeriod(userId: string, raw: unknown) {
+  //   const body = input(raw);
+  //   const startDate = loggedDate(body.startDate);
+  //   return trackingRepository.startPeriod(userId, startDate);
+  // },
+
+  // endPeriod(userId: string, raw: unknown) {
+  //   const body = input(raw);
+  //   const endDate = loggedDate(body.endDate);
+  //   return trackingRepository.endPeriod(userId, endDate);
+  // },
+
+  async startPeriod(req: Request, res: Response){
+    res.json(
+      singleResponse(await trackingService.startPeriod(await userId(req), req.body))
+    );
+  },
+
+  async endPeriod(req: Request, res: Response){
+    res.json(
+      singleResponse(await trackingService.endPeriod(await userId(req), req.body))
     );
   },
 };

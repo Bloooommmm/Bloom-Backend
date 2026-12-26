@@ -11,6 +11,9 @@ router.post("/periods", asyncHandler(trackingController.createPeriod));
 router.patch("/periods/:id", asyncHandler(trackingController.finishPeriod));
 router.delete("/periods/:id", asyncHandler(trackingController.deletePeriod));
 
+router.post("/periods/start", asyncHandler(trackingController.startPeriod));
+router.post("/periods/end", asyncHandler(trackingController.endPeriod));
+
 router.get("/daily-logs", asyncHandler(trackingController.dailyLogs));
 router.put("/daily-logs", asyncHandler(trackingController.saveDailyLog));
 
