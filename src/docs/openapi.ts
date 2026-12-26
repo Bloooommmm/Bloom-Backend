@@ -27,7 +27,7 @@ export const openapiDocument = {
     title: "Bloom API",
     version: "1.0.0",
     description:
-      "REST API for Bloom: profiles, cycle education, and AI insights. Firebase ID token is required for /api/users/me. The endpoint creates or updates the current user profile. Swagger describes supported payloads; it does not add runtime validation. Malformed JSON and unexpected provider/database failures currently return 500.",
+      "REST API for Bloom: profiles, cycle education, periods, and daily logs. Firebase ID token is required for /api/users/me. The endpoint creates or updates the current user profile. Swagger describes supported payloads; it does not add runtime validation. Malformed JSON and unexpected provider/database failures currently return 500.",
     contact: {
       name: "Bloom Team",
       url: "https://github.com/Bloooommmm/Bloom-Backend",
@@ -49,13 +49,34 @@ export const openapiDocument = {
         tags: ["Health"],
         summary: "Check API health",
         operationId: "getHealth",
-        description: "Liveness only; does not query PostgreSQL or Groq.",
+        description: "Liveness only; does not query PostgreSQL.",
         responses: {
           "200": success(ref("HealthResponse"), "The API is available."),
         },
       },
     },
     "/api/users/me": {
+      patch: {
+        tags: ["Users"],
+        summary: "Save personalization for the signed-in user",
+        operationId: "saveCurrentProfile",
+        security: [{ firebaseBearer: [] }],
+        requestBody: { required: true, content: json({
+          type: "object",
+          required: ["nickname", "hasStartedPeriod", "usualPeriodLength", "lastPeriodStart"],
+          properties: {
+            nickname: { type: "string", minLength: 1, maxLength: 60 },
+            hasStartedPeriod: { type: ["boolean", "null"] },
+            usualPeriodLength: { type: ["integer", "null"], minimum: 1, maximum: 14 },
+            lastPeriodStart: { type: ["string", "null"], format: "date" },
+          },
+        }) },
+        responses: {
+          "200": success(ref("UserResponse"), "Profile saved."),
+          "400": errorResponse("Invalid personalization"),
+          "401": errorResponse("Invalid or expired Firebase token"),
+        },
+      },
       get: {
         tags: ["Users"],
         summary: "Get or create current Firebase user profile",
@@ -104,6 +125,7 @@ export const openapiDocument = {
         tags: ["Lessons"],
         summary: "Create a lesson",
         operationId: "createLesson",
+        security: [{ firebaseBearer: [] }],
         description: "Title and content must contain non-whitespace text. Generates slug from title with a timestamp suffix. Read time is ceil(word count / 200), minimum 1 minute. Published by default; only literal false creates a draft.",
         requestBody: {
           required: true,
@@ -126,7 +148,7 @@ export const openapiDocument = {
         tags: ["Lessons"],
         summary: "List lessons",
         operationId: "listLessons",
-        description: "Newest first. Published lessons by default; only all=true includes drafts. No pagination; meta.total is the returned array length.",
+        description: "Newest first. Published lessons by default; all=true requires a Firebase admin and includes drafts. No pagination; meta.total is the returned array length.",
         parameters: [{ $ref: "#/components/parameters/AllLessons" }],
         responses: {
           "200": success(ref("LessonListResponse"), "Lessons returned."),
@@ -148,7 +170,7 @@ export const openapiDocument = {
         tags: ["Lessons"],
         summary: "Get a lesson by slug",
         operationId: "getLessonBySlug",
-        description: "Use the slug, not the ID. This lookup also returns unpublished lessons.",
+        description: "Use the slug, not the ID. Only published lessons are visible.",
         responses: {
           "200": success(ref("LessonResponse"), "Lesson returned."),
           "404": errorResponse("Lesson is not found"),
@@ -159,6 +181,7 @@ export const openapiDocument = {
         tags: ["Lessons"],
         summary: "Update a lesson",
         operationId: "updateLesson",
+        security: [{ firebaseBearer: [] }],
         description: "Use the lesson ID, not the slug. Updates supplied title/content/isPublished only; slug stays unchanged. Content changes recalculate read time. Empty objects are accepted.",
         parameters: [{ name: "identifier", in: "path", required: true, description: "Lesson ID returned by a list or create response.", schema: { type: "string", example: "cmwitgzpp000314uom7iohbjr" } }],
         requestBody: {
@@ -176,6 +199,7 @@ export const openapiDocument = {
         tags: ["Lessons"],
         summary: "Delete a lesson",
         operationId: "deleteLesson",
+        security: [{ firebaseBearer: [] }],
         description: "Use the lesson ID, not the slug. Deletes permanently and returns an empty body.",
         parameters: [{ name: "identifier", in: "path", required: true, description: "Lesson ID returned by a list or create response.", schema: { type: "string", example: "cmwitgzpp000314uom7iohbjr" } }],
         responses: {
@@ -236,6 +260,11 @@ export const openapiDocument = {
           id: { type: "string", example: "cmwitgzpp000314uom7iohbjr" },
           email: { type: "string", format: "email", example: "luna@example.com" },
           name: { type: ["string", "null"], example: "Luna" },
+          nickname: { type: ["string", "null"] },
+          hasStartedPeriod: { type: ["boolean", "null"] },
+          usualPeriodLength: { type: ["integer", "null"] },
+          lastPeriodStart: { type: ["string", "null"], format: "date-time" },
+          onboardingCompleted: { type: "boolean" },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
         },

@@ -35,6 +35,11 @@ model MsUser {
   email       String  @unique
   firebaseUid String? @unique
   name        String?
+  nickname    String? @db.VarChar(60)
+  hasStartedPeriod Boolean?
+  usualPeriodLength Int?
+  lastPeriodStart DateTime? @db.Date
+  onboardingCompleted Boolean @default(false)
   password    String?
 
   createdAt DateTime @default(now())

@@ -1,5 +1,25 @@
 import { AppError } from "../../utils/index.js";
 import { userRepository } from "./user.repository.js";
+import { loggedDate } from "../tracking/tracking.service.js";
+
+export function parseProfile(body: unknown) {
+  if (!body || typeof body !== "object") throw new AppError("Profile is required", 400);
+  const { nickname, hasStartedPeriod, usualPeriodLength, lastPeriodStart } = body as Record<string, unknown>;
+  if (typeof nickname !== "string" || !nickname.trim() || nickname.trim().length > 60) {
+    throw new AppError("Enter a nickname of up to 60 characters", 400);
+  }
+  if (hasStartedPeriod !== null && typeof hasStartedPeriod !== "boolean") {
+    throw new AppError("Invalid period history", 400);
+  }
+  if (usualPeriodLength !== null && (typeof usualPeriodLength !== "number" ||
+    !Number.isInteger(usualPeriodLength) || usualPeriodLength < 1 || usualPeriodLength > 14)) {
+    throw new AppError("Period length must be between 1 and 14 days", 400);
+  }
+  return {
+    nickname: nickname.trim(), hasStartedPeriod, usualPeriodLength,
+    lastPeriodStart: lastPeriodStart === null ? null : loggedDate(lastPeriodStart),
+  };
+}
 
 function requireEmail(value: unknown): string {
   if (typeof value !== "string" || !value.includes("@")) throw new AppError("A valid email is required", 400);
@@ -7,15 +27,16 @@ function requireEmail(value: unknown): string {
 }
 
 export const userService = {
+  updateMe(firebaseUid: string, body: unknown) {
+    return userRepository.updateMe(firebaseUid, parseProfile(body));
+  },
   upsertFirebase(data: { firebaseUid: string; email?: string; name?: string }) {
 
     if (!data.email) throw new AppError("Firebase account email is required", 400);
 
     const email = data.email.toLowerCase();
 
-    return userRepository.findByEmail(email).then((existing) => existing
-      ? userRepository.attachFirebase(existing.id, { firebaseUid: data.firebaseUid, name: data.name })
-      : userRepository.upsertFirebase({ firebaseUid: data.firebaseUid, email, name: data.name }));
+    return userRepository.upsertFirebase({ firebaseUid: data.firebaseUid, email, name: data.name });
   },
 
   create(data: { email?: unknown; name?: unknown; password?: unknown }) {

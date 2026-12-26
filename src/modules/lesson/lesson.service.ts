@@ -20,7 +20,7 @@ export const lessonService = {
   },
   async getBySlug(slug: string) {
     const lesson = await lessonRepository.findBySlug(slug);
-    if (!lesson) throw new AppError("Lesson is not found", 404);
+    if (!lesson?.isPublished) throw new AppError("Lesson is not found", 404);
     return lesson;
   },
   update(id: string, data: { title?: unknown; content?: unknown; isPublished?: unknown }) {

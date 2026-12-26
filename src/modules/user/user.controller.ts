@@ -3,6 +3,9 @@ import { listResponse, singleResponse } from "../../utils/index.js";
 import { userService } from "./user.service.js";
 
 export const userController = {
+  async updateMe(req: Request, res: Response) {
+    res.json(singleResponse(await userService.updateMe(req.firebaseUser!.uid, req.body)));
+  },
   async create(req: Request, res: Response) {
     res.status(201).json(singleResponse(await userService.create(req.body)));
   },

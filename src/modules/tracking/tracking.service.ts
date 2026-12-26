@@ -14,7 +14,7 @@ export function parseDate(value: unknown) {
   return parsed;
 }
 
-function loggedDate(value: unknown) {
+export function loggedDate(value: unknown) {
   const date = parseDate(value);
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",

@@ -7,5 +7,6 @@ const router = Router();
 
 router.use(firebaseAuth);
 router.get("/me", asyncHandler(userController.me));
+router.patch("/me", asyncHandler(userController.updateMe));
 
 export default router;
