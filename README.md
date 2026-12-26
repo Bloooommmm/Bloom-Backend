@@ -26,7 +26,7 @@ src/
 prisma/           schema, migrations, seed data
 ```
 
-Domain modules follow `route -> controller -> service -> repository`. Database tables use the project naming convention: `MsUser`, `MsLesson`, `TrPeriod`, and `TrMood`.
+Domain modules follow `route -> controller -> service -> repository`. Database tables use the project naming convention: `MsUser`, `MsLesson`, `TrPeriod`, and `DailyLog`.
 
 ## API
 
@@ -45,8 +45,8 @@ Domain modules follow `route -> controller -> service -> repository`. Database t
 | POST | `/api/tracking/periods` | Firebase | Log a period start |
 | PATCH | `/api/tracking/periods/:id` | Firebase | Set a period end date |
 | DELETE | `/api/tracking/periods/:id` | Firebase | Delete a period record |
-| GET | `/api/tracking/moods` | Firebase | List daily moods |
-| PUT | `/api/tracking/moods` | Firebase | Create or update a daily mood |
+| GET | `/api/tracking/daily-logs` | Firebase | List daily logs, or fetch one with `?date=YYYY-MM-DD` |
+| PUT | `/api/tracking/daily-logs` | Firebase | Create or update a daily log |
 | POST | `/api/ai/insight` | Firebase | Generate a supportive cycle insight |
 
 Send the Firebase ID token as `Authorization: Bearer <token>` on protected routes. The API does not diagnose medical conditions.
@@ -61,7 +61,6 @@ npm ci
 npm run db:up
 npm run prisma:generate
 npm run prisma:migrate:deploy
-npm run prisma:seed
 npm run dev
 ```
 

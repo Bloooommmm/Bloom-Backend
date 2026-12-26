@@ -8,6 +8,28 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Flow {
+  LIGHT
+  MEDIUM
+  HEAVY
+}
+
+enum Mood {
+  HAPPY
+  CALM
+  SAD
+  ANGRY
+  WORRIED
+}
+
+enum Symptom {
+  CRAMPS
+  HEADACHE
+  FATIGUE
+  BLOATING
+  ACNE
+}
+
 model MsUser {
   id          String  @id @default(cuid())
   email       String  @unique
@@ -19,7 +41,7 @@ model MsUser {
   updatedAt DateTime @updatedAt
 
   periods TrPeriod[]
-  moods   TrMood[]
+  dailyLogs DailyLog[]
 }
 
 model MsLesson {
@@ -47,17 +69,17 @@ model TrPeriod {
   @@index([userId, startDate])
 }
 
-model TrMood {
-  id        String   @id @default(cuid())
-  userId    String
-  mood      String
-  note      String?
-  loggedAt  DateTime @db.Date
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+model DailyLog {
+  userId    String    @map("user_id") @db.VarChar(128)
+  date      DateTime  @db.Date
+  flow      Flow?
+  moods     Mood[]    
+  symptoms  Symptom[] 
+  note      String    @default("")
+  updatedAt DateTime  @updatedAt @map("updated_at")
 
-  user MsUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      MsUser      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, loggedAt])
-  @@index([userId, loggedAt])
+  @@id([userId, date]) 
+  @@map("daily_logs")
 }
